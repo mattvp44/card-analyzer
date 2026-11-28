@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Card Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#090909;--coal:#151515;--slate:#202020;--steel:#303030;--line:#2a2a2a;--red:#E32636;--bone:#F5F5F5;--mute:#a3a3a3;--faint:#6b6b6b;--ok:#3fb27f;--warn:#e0a43a;--blue:#4fc3f7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ink);color:var(--bone);font-family:Manrope,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;padding-bottom:76px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+a{color:inherit}
+.display{font-family:Sora,system-ui,sans-serif;letter-spacing:-.02em}
+.tnum{font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:40;background:rgba(9,9,9,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:700;font-size:18px;text-decoration:none}
+.tabs-desk{display:none;gap:4px}
+.tabs-desk button{background:none;border:0;padding:8px 12px;color:var(--mute);cursor:pointer;font-size:14px;border-bottom:1px solid transparent}
+.tabs-desk button.on{color:var(--bone);border-color:var(--red)}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(9,9,9,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom button{background:none;border:0;padding:10px 0 9px;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer}
+nav.bottom button.on{color:var(--bone)}
+nav.bottom button.on svg{stroke:var(--red)}
+@media(min-width:800px){.tabs-desk{display:flex}nav.bottom{display:none}body{padding-bottom:0}}
+.hero{border-bottom:1px solid var(--line);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 9px)}
+.hero .wrap{padding-top:28px;padding-bottom:22px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.eyebrow:before{content:"";width:20px;height:1px;background:var(--red)}
+h1{font-size:30px;line-height:1.1;margin-top:10px}
+h2{font-size:20px}
+.sub{color:var(--mute);font-size:15px;line-height:1.55;margin-top:8px;max-width:640px}
+.panel{background:linear-gradient(180deg,#171717,#131313);border:1px solid var(--line);border-radius:6px}
+.panel.pad{padding:16px}
+.sec{margin-top:16px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sec-h .k{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.sec-h .t{font-family:Sora,sans-serif;font-weight:600;font-size:16px}
+.sec-b{padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:4px;border:1px solid transparent;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:#f0303f}
+.btn.red:disabled{background:#3a1a1d;color:rgba(255,255,255,.55);cursor:not-allowed}
+.btn.gray{background:var(--slate);border-color:var(--steel)}.btn.gray:hover{border-color:#444}
+.btn.ghost{background:none;color:var(--mute)}.btn.ghost:hover{color:var(--bone);background:var(--slate)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px}
+.btn.lg{height:52px;font-size:16px}
+.btn.block{width:100%}
+.grid2{display:grid;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.slot-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.slot-h .n{color:var(--red);margin-right:6px}
+.guide{position:relative;margin:0 auto;aspect-ratio:5/7;max-width:240px;border:2px dashed var(--steel);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 9px)}
+.guide i{position:absolute;width:18px;height:18px;border-color:var(--red);border-style:solid;border-width:0}
+.guide i.a{top:8px;left:8px;border-top-width:2px;border-left-width:2px}.guide i.b{top:8px;right:8px;border-top-width:2px;border-right-width:2px}
+.guide i.c{bottom:8px;left:8px;border-bottom-width:2px;border-left-width:2px}.guide i.d{bottom:8px;right:8px;border-bottom-width:2px;border-right-width:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border:1px solid var(--steel);border-radius:4px;background:none;color:var(--mute);font-size:12px;cursor:pointer}
+.mini:hover{color:var(--bone)}
+.issue{display:flex;gap:8px;padding:8px 10px;border-radius:4px;font-size:13px;line-height:1.4;margin-top:8px}
+.issue.block{border:1px solid rgba(227,38,54,.45);background:rgba(227,38,54,.1);color:#ffb3b9}
+.issue.warn{border:1px solid rgba(224,164,58,.35);background:rgba(224,164,58,.06);color:#f3d08c}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.redc{color:var(--red)}.muted{color:var(--mute)}.faint{color:var(--faint)}
+.small{font-size:13px}.tiny{font-size:11px}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--steel);border-radius:3px;padding:2px 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.badge.ok{border-color:rgba(63,178,127,.4);color:var(--ok);background:rgba(63,178,127,.08)}
+.badge.warn{border-color:rgba(224,164,58,.4);color:var(--warn);background:rgba(224,164,58,.08)}
+.badge.red{border-color:rgba(227,38,54,.5);color:#ff7c87;background:rgba(227,38,54,.1)}
+.field{display:block}
+.field span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.inp{width:100%;background:var(--ink);border:1px solid var(--steel);border-radius:4px;padding:10px 12px;color:var(--bone)}
+.inp:focus{outline:none;border-color:var(--red)}
+.chips{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.chip{flex-shrink:0;background:none;border:1px solid var(--steel);border-radius:3px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}
+.chip.on{border-color:var(--red);background:rgba(227,38,54,.1);color:var(--bone)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:960px){.cards{grid-template-columns:repeat(4,1fr)}}
+.ccard{background:linear-gradient(180deg,#171717,#131313);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
+.ccard:hover{border-color:rgba(227,38,54,.5)}
+.ccard .im{aspect-ratio:5/7;background:var(--slate);display:flex;align-items:center;justify-content:center;padding:8px}
+.ccard .im img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.ccard .tx{padding:10px}
+.ccard .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .st{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noimg{color:var(--faint);font-size:11px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 10px;background:var(--slate);font-weight:700}
+td{padding:9px 10px;border-top:1px solid var(--line)}
+.tbl{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.right{text-align:right}
+.bar{height:9px;background:var(--slate);border-radius:2px;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:2px}
+.prob{display:grid;grid-template-columns:58px 1fr 46px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+.big{font-family:Sora,sans-serif;font-weight:700;font-size:48px;line-height:1}
+.gradebox{border:1px solid var(--line);border-radius:6px;padding:18px;text-align:center;box-shadow:inset 0 1px 0 rgba(227,38,54,.55)}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media(min-width:760px){.subs{grid-template-columns:repeat(4,1fr)}}
+.sub-c{border:1px solid var(--line);border-radius:6px;padding:12px}
+.sub-c .s{font-family:Sora,sans-serif;font-weight:700;font-size:26px}
+.sub-c ul{list-style:none;margin-top:6px;font-size:12px;color:var(--mute);line-height:1.45}
+.sub-c li+li{margin-top:4px}
+.corners{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.corners figure{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#000}
+.corners img{display:block;width:100%;aspect-ratio:1;object-fit:cover;image-rendering:auto}
+.corners figcaption{font-size:11px;padding:5px 6px;color:var(--mute)}
+.check{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.check select{width:auto;padding:7px 8px}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:4px;font-size:14px}
+.steps li.run{background:var(--slate)}
+.dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-top:1px}
+.dot.p{background:var(--steel)}.dot.d{background:rgba(63,178,127,.18);color:var(--ok)}.dot.f{background:rgba(227,38,54,.18);color:var(--red)}.dot.s{background:var(--steel);color:var(--mute)}
+.spin{width:16px;height:16px;border:2px solid var(--steel);border-top-color:var(--red);border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.scanimg{position:relative;max-width:220px;margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.scanimg img{display:block;width:100%}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 16px 2px rgba(227,38,54,.45);animation:scan 2.4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes scan{0%{top:4%}50%{top:94%}100%{top:4%}}
+@media (prefers-reduced-motion:reduce){.scanline{animation:none;top:50%}.spin{animation-duration:2s}}
+.editor{position:relative;touch-action:none;user-select:none;border-radius:4px;overflow:hidden;background:#000}
+.editor img{display:block;width:100%}
+.editor svg{position:absolute;inset:0;width:100%;height:100%}
+.zoomwrap{position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:#000;max-width:340px;margin:0 auto;aspect-ratio:5/7;cursor:zoom-in}
+.zoomwrap canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform .3s;transform-origin:center}
+.sticky{position:sticky;bottom:72px;z-index:30;margin:14px -16px 0;padding:12px 16px;background:rgba(9,9,9,.95);border-top:1px solid var(--line)}
+@media(min-width:800px){.sticky{position:static;margin:14px 0 0;padding:0;background:none;border:0}}
+.empty{text-align:center;padding:44px 20px;border:1px solid var(--line);border-radius:6px;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 9px)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{border:1px solid var(--line);border-radius:6px;padding:12px;background:#141414}
+.stat .l{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.stat .v{font-family:Sora,sans-serif;font-weight:700;font-size:22px;margin-top:6px}
+.rec{border-radius:6px;padding:16px;border:1px solid}
+.rec.go{border-color:rgba(63,178,127,.5);background:rgba(63,178,127,.08);color:var(--ok)}
+.rec.no{border-color:rgba(227,38,54,.5);background:rgba(227,38,54,.08);color:#ff7c87}
+.rec.info{border-color:rgba(224,164,58,.5);background:rgba(224,164,58,.08);color:var(--warn)}
+.rec ul{margin-top:8px;color:rgba(245,245,245,.88);font-size:13px;line-height:1.5;list-style:none}
+.vlist{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.vitem{display:flex;gap:12px;align-items:center;padding:10px;border-top:1px solid var(--line)}
+.vitem:first-child{border-top:0}
+.vitem img{width:44px;height:62px;object-fit:cover;border-radius:3px;flex-shrink:0}
+footer{border-top:1px solid var(--line);background:var(--coal);margin-top:40px}
+footer .wrap{padding-top:28px;padding-bottom:28px}
+.social{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.social a{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--slate);text-decoration:none}
+.social a:hover{border-color:var(--steel)}
+.sform{display:grid;gap:10px;grid-template-columns:1fr 1fr;align-items:end}
+.sform .wide{grid-column:1/-1}
+@media(min-width:700px){.sform{grid-template-columns:2fr 1fr 1fr auto}.sform .wide{grid-column:auto}}
+.dgrid{display:grid;gap:10px;grid-template-columns:1fr 1fr}.dgrid .wide{grid-column:1/-1}
+@media(min-width:760px){.dgrid{grid-template-columns:repeat(4,1fr)}.dgrid .wide{grid-column:span 2}}
+.hide{display:none!important}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.err{color:#ff8a94;font-size:13px;margin-top:8px}
+@media print{body{background:#fff;color:#000;padding:0}header.top,nav.bottom,footer,.noprint{display:none!important}.panel,.stat{background:#fff;border-color:#ccc}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" data-go="scan">
+      <svg width="22" height="27" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1h12l4 4v17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V1z" fill="#151515" stroke="#F5F5F5" stroke-width="1.4"/><rect x="4.2" y="3.6" width="9" height="3.2" fill="#E32636"/><rect x="4.2" y="9" width="11.6" height="11.4" fill="none" stroke="#F5F5F5" stroke-width="1" opacity=".55"/></svg>
+      Card Analyzer
+    </a>
+    <div class="tabs-desk">
+      <button data-tab="scan" class="on">Scan</button>
+      <button data-tab="find">Find a card</button>
+      <button data-tab="vault">My collection</button>
+      <button data-tab="calc">Grading calculator</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================== SCAN ============================== -->
+<main id="tab-scan">
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow">Free sports card analyzer</p>
+    <h1 class="display">Know what your card is worth.</h1>
+    <p class="sub">Photograph the front and back of any sports card. Everything runs in your browser: no account, no sign-up, and your photos never leave your device.</p>
+  </div></section>
+
+  <div class="wrap" style="padding-top:16px">
+    <!-- Step 1: capture -->
+    <div id="step-capture">
+      <div class="grid2">
+        <div class="panel" id="slot-front"></div>
+        <div class="panel" id="slot-back"></div>
+      </div>
+      <div class="sticky">
+        <button class="btn red lg block" id="btn-analyze" disabled>Analyze card</button>
+        <p class="tiny faint" id="analyze-hint" style="text-align:center;margin-top:6px">Add photos of both the front and back.</p>
+      </div>
+    </div>
+
+    <!-- Step 2: processing / identify -->
+    <div id="step-identify" class="hide">
+      <div class="panel pad">
+        <div style="display:grid;gap:18px" id="proc-grid">
+          <div class="scanimg"><img id="proc-img" alt="Your card"><div class="scanline"></div></div>
+          <div>
+            <p class="display" style="font-size:19px;font-weight:600">Analyzing your card</p>
+            <ol class="steps mt12" id="proc-steps" style="list-style:none"></ol>
+          </div>
+        </div>
+      </div>
+      <div class="panel sec hide" id="id-panel">
+        <div class="sec-h"><div><div class="k">Card details</div><div class="t">Confirm what this card is</div></div></div>
+        <div class="sec-b">
+          <p class="small muted">We filled in what we could read from your photos. Check every field against the card: year, brand, set, card number and parallel decide which sales are true comparables.</p>
+          <p class="tiny faint mt8" id="id-ocr"></p>
+          <form id="id-form" class="mt12"></form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: inspect -->
+    <div id="step-inspect" class="hide">
+      <div class="panel">
+        <div class="sec-h"><div><div class="k">Condition check</div><div class="t">Look closely at your card</div></div></div>
+        <div class="sec-b">
+          <p class="small muted">These are magnified crops from your photos. Whitening percentages were measured automatically. Tap the card image to zoom anywhere, then answer what you can see. Be honest; it only affects your estimate.</p>
+          <p class="tiny faint mt8">Front corners</p>
+          <div class="corners mt8" id="ins-front"></div>
+          <p class="tiny faint mt12">Back corners</p>
+          <div class="corners mt8" id="ins-back"></div>
+          <div class="grid2 mt16">
+            <div>
+              <div class="chips" id="ins-side"></div>
+              <div class="zoomwrap mt8" id="ins-zoom"><canvas id="ins-canvas" width="1000" height="1400"></canvas></div>
+              <p class="tiny faint mt8" style="text-align:center">Tap to zoom in, tap again to zoom out.</p>
+            </div>
+            <div id="ins-checks"></div>
+          </div>
+          <div class="row mt16">
+            <button class="btn red" id="btn-report">See my report</button>
+            <button class="btn ghost" id="btn-skip">Skip the surface check</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: report -->
+    <div id="step-report" class="hide"></div>
+  </div>
+</main>
+
+<!-- ============================== FIND ============================== -->
+<main id="tab-find" class="hide">
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow">Sports card lookup</p>
+    <h1 class="display">Look up a sports card</h1>
+    <p class="sub">Enter the card's details and get exact searches of real sold listings, raw and graded. The more details you fill in, the more accurate the comparables.</p>
+  </div></section>
+  <div class="wrap" style="padding-top:16px">
+    <div class="panel pad"><form id="find-form"></form></div>
+    <div id="find-detail" class="mt16"></div>
+  </div>
+</main>
+
+<!-- ============================== VAULT ============================== -->
+<main id="tab-vault" class="hide">
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow">My collection</p>
+    <h1 class="display">Your card vault</h1>
+    <p class="sub">Saved in this browser on this device. Each card links to its sold listings; update the value when you check, and the date is recorded.</p>
+  </div></section>
+  <div class="wrap" style="padding-top:16px" id="vault"></div>
+</main>
+
+<!-- ============================== CALC ============================== -->
+<main id="tab-calc" class="hide">
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow">Should I grade it?</p>
+    <h1 class="display">Grading profit calculator</h1>
+    <p class="sub">Weighs each likely grade by its probability, subtracts your real costs and fees, and compares the result with selling raw.</p>
+  </div></section>
+  <div class="wrap" style="padding-top:16px"><div class="panel pad" id="calc-standalone"></div></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="eyebrow">Follow Cinna Card Vault</p>
+    <div class="social">
+      <a href="https://www.instagram.com/cinnacardvault/" target="_blank" rel="noopener noreferrer" aria-label="Cinna Card Vault on Instagram (opens in a new tab)">
+        <svg role="img" viewBox="0 0 24 24" width="22" height="22" fill="#FF0069"><title>Instagram</title><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+        <span><b style="font-size:14px">Instagram</b><br><span class="tiny faint">@cinnacardvault</span></span>
+      </a>
+      <a href="https://www.ebay.com/usr/cinnacardvlt" target="_blank" rel="noopener noreferrer" aria-label="Cinna Card Vault on eBay (opens in a new tab)">
+        <span style="background:#fff;border-radius:3px;padding:0 3px;display:flex"><svg role="img" viewBox="0 0 24 24" width="30" height="30" fill="#E53238"><title>eBay</title><path d="M6.056 12.132v-4.92h1.2v3.026c.59-.703 1.402-.906 2.202-.906 1.34 0 2.828.904 2.828 2.855 0 .233-.015.457-.06.668.24-.953 1.274-1.305 2.896-1.344.51-.018 1.095-.018 1.56-.018v-.135c0-.885-.556-1.244-1.53-1.244-.72 0-1.245.3-1.305.81h-1.275c.136-1.29 1.5-1.62 2.686-1.62 1.064 0 1.995.27 2.415 1.02l-.436-.84h1.41l2.055 4.125 2.055-4.126H24l-3.72 7.305h-1.346l1.07-2.04-2.33-4.38c.13.255.2.555.2.93v2.46c0 .346.01.69.04 1.005H16.8a6.543 6.543 0 01-.046-.765c-.603.734-1.32.96-2.32.96-1.48 0-2.272-.78-2.272-1.695 0-.15.015-.284.037-.405-.3 1.246-1.36 2.086-2.767 2.086-.87 0-1.694-.315-2.2-.93 0 .24-.015.494-.04.734h-1.18c.02-.39.04-.855.04-1.245v-1.05h-4.83c.065 1.095.818 1.74 1.853 1.74.718 0 1.355-.3 1.568-.93h1.24c-.24 1.29-1.61 1.725-2.79 1.725C.95 15.009 0 13.822 0 12.232c0-1.754.982-2.91 3.116-2.91 1.688 0 2.93.886 2.94 2.806v.005zm9.137.183c-1.095.034-1.77.233-1.77.95 0 .465.36.97 1.305.97 1.26 0 1.935-.69 1.935-1.814v-.13c-.45 0-.99.006-1.484.022h.012zm-6.06 1.875c1.11 0 1.876-.806 1.876-2.02s-.768-2.02-1.893-2.02c-1.11 0-1.89.806-1.89 2.02s.765 2.02 1.875 2.02h.03zm-4.35-2.514c-.044-1.125-.854-1.546-1.725-1.546-.944 0-1.694.474-1.815 1.546z"/></svg></span>
+        <span><b style="font-size:14px">eBay Store</b><br><span class="tiny faint">cinnacardvlt</span></span>
+      </a>
+    </div>
+    <p class="tiny faint mt16" style="line-height:1.6">Grade estimates are automated estimates from photos, not official grades from PSA or any grading company, and are never guaranteed. Values are what you record from real sold listings on the date shown and are not appraisals. Card, team and league names belong to their respective owners. Not affiliated with eBay, 130point, PriceCharting or any grading company.</p>
+  </div>
+</footer>
+
+<nav class="bottom" aria-label="Main">
+  <button data-tab="scan" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Scan</button>
+  <button data-tab="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find</button>
+  <button data-tab="vault"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M9 4v16M14 4l5 16"/></svg>Vault</button>
+  <button data-tab="calc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Calculator</button>
+</nav>
+
+<input type="file" accept="image/*" id="file-pick" class="hide">
+<input type="file" accept="image/*" capture="environment" id="file-cam" class="hide">
+
+<script>
+"use strict";
+/* =====================================================================
+   Card Analyzer — single file, no accounts. Everything runs in the browser.
+   ===================================================================== */
+
+/* ----------------------------- utilities ----------------------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const today = () => new Date().toISOString().slice(0, 10);
+function money(v, cur = "USD") {
+  if (v == null || !isFinite(v)) return "—";
+  try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v); }
+  catch { return v.toFixed(2) + " " + cur; }
+}
+const fmtDate = (d) => { if (!d) return "—"; const x = new Date(d); return isNaN(x) ? d : x.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
+const num = (s) => (String(s ?? "").trim() === "" || !isFinite(Number(s)) ? null : Number(s));
+
+/* tiny IndexedDB key-value store for the collection */
+const DB = (() => {
+  let p;
+  const open = () => (p ??= new Promise((res, rej) => { const r = indexedDB.open("card-analyzer", 1); r.onupgradeneeded = () => r.result.createObjectStore("cards", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("cards", mode); const s = t.objectStore("cards"); const out = fn(s); t.oncomplete = () => res(out?.result ?? out); t.onerror = () => rej(t.error); }); };
+  return {
+    all: () => tx("readonly", (s) => s.getAll()),
+    put: (v) => tx("readwrite", (s) => s.put(v)),
+    del: (id) => tx("readwrite", (s) => s.delete(id)),
+  };
+})();
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ============================== VISION ============================== */
+const OUT_W = 1000, OUT_H = 1400;
+const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+const satOf = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b);
+function mkCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })]; }
+function rasterize(src, max) {
+  const s = Math.min(1, max / Math.max(src.width, src.height));
+  const w = Math.max(1, Math.round(src.width * s)), h = Math.max(1, Math.round(src.height * s));
+  const [c, ctx] = mkCanvas(w, h); ctx.imageSmoothingQuality = "high"; ctx.drawImage(src, 0, 0, w, h);
+  return { canvas: c, data: ctx.getImageData(0, 0, w, h), scale: s };
+}
+function px(d, x, y) { const xi = Math.min(d.width - 1, Math.max(0, x | 0)), yi = Math.min(d.height - 1, Math.max(0, y | 0)); const i = (yi * d.width + xi) * 4; return [d.data[i], d.data[i + 1], d.data[i + 2]]; }
+function cdist(a, b) { const r = a[0] - b[0], g = a[1] - b[1], bl = a[2] - b[2]; return Math.sqrt(r * r + g * g + bl * bl); }
+function medColor(samples) { const ch = (k) => { const v = samples.map((s) => s[k]).sort((a, b) => a - b); return v[v.length >> 1] ?? 0; }; return [ch(0), ch(1), ch(2)]; }
+function idToCanvas(d) { const [c, ctx] = mkCanvas(d.width, d.height); ctx.putImageData(d, 0, 0); return c; }
+
+async function fileToBitmap(file) {
+  if (file.size > 30 * 1024 * 1024) throw new Error("This image is larger than 30 MB. Choose a smaller photo.");
+  if (file.type && !file.type.startsWith("image/")) throw new Error("That file is not an image.");
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch {
+    const url = URL.createObjectURL(file);
+    try { const img = new Image(); img.src = url; await img.decode(); return await createImageBitmap(img); }
+    catch { throw new Error("This browser could not read the image. Try a JPEG or PNG."); }
+    finally { URL.revokeObjectURL(url); }
+  }
+}
+
+/* homography dst->src and perspective warp to a 5:7 portrait */
+function homography(from, to) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) { const { x, y } = from[i], { x: u, y: v } = to[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    const d = A[c][c]; if (Math.abs(d) < 1e-12) throw new Error("Card corners overlap. Drag the corner handles apart.");
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / d; if (!f) continue; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  return [...b.map((v, i) => v / A[i][i]), 1];
+}
+function warpCard(src, quad, rotate) {
+  const dst = [{ x: 0, y: 0 }, { x: OUT_W - 1, y: 0 }, { x: OUT_W - 1, y: OUT_H - 1 }, { x: 0, y: OUT_H - 1 }];
+  const q = [0, 1, 2, 3].map((i) => quad[(i + rotate) % 4]);
+  const H = homography(dst, q);
+  const [c, ctx] = mkCanvas(OUT_W, OUT_H);
+  const out = ctx.createImageData(OUT_W, OUT_H), o = out.data, s = src.data, sw = src.width, sh = src.height;
+  for (let y = 0; y < OUT_H; y++) for (let x = 0; x < OUT_W; x++) {
+    const w = H[6] * x + H[7] * y + H[8], sx = (H[0] * x + H[1] * y + H[2]) / w, sy = (H[3] * x + H[4] * y + H[5]) / w;
+    const oi = (y * OUT_W + x) * 4; o[oi + 3] = 255;
+    if (sx < 0 || sy < 0 || sx >= sw - 1 || sy >= sh - 1) continue;
+    const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0, i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
+    for (let k = 0; k < 3; k++) o[oi + k] = (s[i00 + k] * (1 - fx) + s[i10 + k] * fx) * (1 - fy) + (s[i01 + k] * (1 - fx) + s[i11 + k] * fx) * fy;
+  }
+  ctx.putImageData(out, 0, 0);
+  return c;
+}
+function orderQuad(pts) { const bs = [...pts].sort((a, b) => a.x + a.y - (b.x + b.y)), bd = [...pts].sort((a, b) => a.x - a.y - (b.x - b.y)); return [bs[0], bd[3], bs[3], bd[0]]; }
+function sides(q) { const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); return { top: d(q[0], q[1]), right: d(q[1], q[2]), bottom: d(q[2], q[3]), left: d(q[3], q[0]) }; }
+
+/* card detection: background separation + largest component + extreme points */
+function detectQuad(d) {
+  const { width: w, height: h } = d, ring = [], band = Math.max(2, Math.round(Math.min(w, h) * 0.025));
+  for (let x = 0; x < w; x += 2) for (let y = 0; y < band; y++) { ring.push(px(d, x, y)); ring.push(px(d, x, h - 1 - y)); }
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < band; x++) { ring.push(px(d, x, y)); ring.push(px(d, w - 1 - x, y)); }
+  const bg = medColor(ring);
+  const rd = ring.map((c) => cdist(c, bg)).sort((a, b) => a - b);
+  const thr = Math.max(28, (rd[Math.floor(rd.length * 0.9)] ?? 0) * 1.6);
+  const mask = new Uint8Array(w * h);
+  for (let i = 0, j = 0; j < mask.length; i += 4, j++) if (cdist([d.data[i], d.data[i + 1], d.data[i + 2]], bg) > thr) mask[j] = 1;
+  const label = new Int32Array(w * h); let best = 0, bestL = 0, next = 1; const st = [];
+  for (let s = 0; s < mask.length; s++) {
+    if (!mask[s] || label[s]) continue;
+    let size = 0; st.push(s); label[s] = next;
+    while (st.length) { const p = st.pop(); size++; const x = p % w, y = (p / w) | 0;
+      if (x > 0 && mask[p - 1] && !label[p - 1]) { label[p - 1] = next; st.push(p - 1); }
+      if (x < w - 1 && mask[p + 1] && !label[p + 1]) { label[p + 1] = next; st.push(p + 1); }
+      if (y > 0 && mask[p - w] && !label[p - w]) { label[p - w] = next; st.push(p - w); }
+      if (y < h - 1 && mask[p + w] && !label[p + w]) { label[p + w] = next; st.push(p + w); } }
+    if (size > best) { best = size; bestL = next; } next++;
+  }
+  const areaPct = (best / (w * h)) * 100;
+  if (areaPct < 6) return { quad: null, areaPct, touches: 0 };
+  let tl = { v: Infinity }, br = { v: -Infinity }, tr = { v: -Infinity }, bl = { v: Infinity }, touches = 0;
+  for (let p = 0; p < label.length; p++) {
+    if (label[p] !== bestL) continue; const x = p % w, y = (p / w) | 0;
+    if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touches++;
+    const s = x + y, df = x - y;
+    if (s < tl.v) tl = { x, y, v: s }; if (s > br.v) br = { x, y, v: s }; if (df > tr.v) tr = { x, y, v: df }; if (df < bl.v) bl = { x, y, v: df };
+  }
+  return { quad: orderQuad([tl, tr, br, bl].map(({ x, y }) => ({ x, y }))), areaPct, touches };
+}
+
+/* refine corners at full resolution: strongest edge on perpendicular profiles, line fit, intersection */
+function fitLine(pts) {
+  if (pts.length < 8) return null;
+  const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length, my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  let sxx = 0, syy = 0, sxy = 0; for (const p of pts) { sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; sxy += (p.x - mx) * (p.y - my); }
+  const t = 0.5 * Math.atan2(2 * sxy, sxx - syy); return { px: mx, py: my, dx: Math.cos(t), dy: Math.sin(t) };
+}
+const lineDist = (l, p) => Math.abs((p.x - l.px) * l.dy - (p.y - l.py) * l.dx);
+function intersect(a, b) { const den = a.dx * b.dy - a.dy * b.dx; if (Math.abs(den) < 1e-6) return null; const t = ((b.px - a.px) * b.dy - (b.py - a.py) * b.dx) / den; return { x: a.px + t * a.dx, y: a.py + t * a.dy }; }
+function refineQuad(d, q, radius = 12) {
+  const lines = [];
+  for (let s = 0; s < 4; s++) {
+    const a = q[s], b = q[(s + 1) % 4], len = Math.hypot(b.x - a.x, b.y - a.y); if (len < 40) return q;
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, nx = -uy, ny = ux, found = [];
+    for (let k = 0; k < 40; k++) {
+      const t = 0.12 + (0.76 * k) / 39, cx = a.x + (b.x - a.x) * t, cy = a.y + (b.y - a.y) * t;
+      let bestG = 0, bestS = 0;
+      for (let off = -radius; off <= radius; off++) { const g = cdist(px(d, cx + nx * (off - 2), cy + ny * (off - 2)), px(d, cx + nx * (off + 2), cy + ny * (off + 2))); if (g > bestG) { bestG = g; bestS = off; } }
+      if (bestG > 30) found.push({ x: cx + nx * bestS, y: cy + ny * bestS });
+    }
+    let l = fitLine(found); if (!l) return q;
+    l = fitLine(found.filter((p) => lineDist(l, p) < 2.5)) ?? l; lines.push(l);
+  }
+  const out = [];
+  for (let i = 0; i < 4; i++) { const p = intersect(lines[(i + 3) % 4], lines[i]); if (!p || Math.hypot(p.x - q[i].x, p.y - q[i].y) > radius * 2) return q; out.push(p); }
+  return out;
+}
+function inPoly(q, x, y) { let ins = false; for (let i = 0, j = 3; i < 4; j = i++) { const xi = q[i].x, yi = q[i].y, xj = q[j].x, yj = q[j].y; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ins = !ins; } return ins; }
+
+/* quality metrics */
+function measureQuality(work, quad, workScale) {
+  const { data: d, scale } = rasterize(idToCanvas(work), 900);
+  const q = quad.map((p) => ({ x: p.x * scale, y: p.y * scale })), w = d.width, h = d.height;
+  const g = new Float32Array(w * h); for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = lum(d.data[i], d.data[i + 1], d.data[i + 2]);
+  const laps = [], lums = []; let ls = 0, n = 0, glare = 0;
+  const bx0 = Math.max(2, Math.min(...q.map((p) => p.x)) | 0), bx1 = Math.min(w - 2, Math.max(...q.map((p) => p.x)) | 0);
+  const by0 = Math.max(2, Math.min(...q.map((p) => p.y)) | 0), by1 = Math.min(h - 2, Math.max(...q.map((p) => p.y)) | 0);
+  for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) {
+    if (!inPoly(q, x, y)) continue; const i = y * w + x, l = g[i]; ls += l; n++;
+    const pi = i * 4; if (l > 247 && satOf(d.data[pi], d.data[pi + 1], d.data[pi + 2]) < 14) glare++;
+    if ((x + y) % 2 === 0) { laps.push(Math.abs(4 * l - g[i - 1] - g[i + 1] - g[i - w] - g[i + w])); lums.push(l); }
+  }
+  laps.sort((a, b) => b - a); const top = laps.slice(0, Math.max(10, Math.floor(laps.length * 0.005)));
+  lums.sort((a, b) => a - b);
+  const sd = sides(quad);
+  // Lighting is judged by the brightest 5% of the card (white text, highlights), so dark card designs aren't mistaken for dim light.
+  return { sharpness: top.reduce((a, b) => a + b, 0) / (top.length || 1), glarePct: n ? (glare / n) * 100 : 0, brightness: n ? ls / n : 0, highlight: lums.length ? lums[Math.floor(lums.length * 0.95)] : 0, cardWidthPx: (Math.min(sd.top, sd.bottom, sd.left, sd.right) / workScale) | 0 };
+}
+function qualityIssues(m, detected, touches, landscape) {
+  const out = [], add = (code, severity, message) => out.push({ code, severity, message });
+  if (!detected) add("nocard", "warn", "We couldn't find the card's edges automatically. Tap Adjust and drag the handles onto the card's corners, or retake it on a plain, contrasting surface.");
+  if (touches > 40) add("cropped", "block", "Part of the card is cut off. Make sure all four corners and edges are visible with a little space around the card.");
+  if (m.sharpness < 14) add("blur", "block", "Your image is too blurry to analyze. Hold steady and tap the screen to focus on the card before taking the photo.");
+  else if (m.sharpness < 26) add("blur", "warn", "Your image is slightly blurry. Retake the photo with the camera focused on the card for a more reliable condition check.");
+  if (m.glarePct > 12) add("glare", "block", "There's too much glare covering the card. Tilt the card slightly or move away from direct light.");
+  else if (m.glarePct > 2.5) add("glare", "warn", "Some glare is visible. Glare can hide scratches.");
+  if (m.highlight < 70) add("dark", "block", "The photo is too dark. Move to a brighter area for a clearer scan.");
+  else if (m.highlight < 125) add("dark", "warn", "Lighting is dim. Brighter, even light will improve the scan.");
+  if (m.brightness > 235) add("bright", "warn", "The photo looks overexposed. Reduce direct light.");
+  if (m.cardWidthPx < 380) add("lowres", "block", "The card is too small in the photo. Move closer so the card fills most of the frame.");
+  else if (m.cardWidthPx < 700) add("lowres", "warn", "Resolution is limited. Fine whitening and light scratches may not be detectable.");
+  if (landscape) add("orientation", "warn", "The card looks sideways, so we rotated it. Tap Rotate if it's a horizontal card design.");
+  return out;
+}
+async function analyzeCapture(bmp) {
+  const { data: work, scale: ws } = rasterize(bmp, 2400), { data: small, scale: ss } = rasterize(bmp, 520);
+  const det = detectQuad(small), k = ws / ss; let quad, detected = !!det.quad;
+  if (det.quad) quad = refineQuad(work, det.quad.map((p) => ({ x: p.x * k, y: p.y * k })), Math.max(10, Math.ceil(k * 3)));
+  else {
+    const r = work.width / work.height;
+    if ((r > 0.66 && r < 0.77) || (r > 1.3 && r < 1.51)) { quad = [{ x: 0, y: 0 }, { x: work.width - 1, y: 0 }, { x: work.width - 1, y: work.height - 1 }, { x: 0, y: work.height - 1 }]; detected = true; }
+    else { const mx = work.width * 0.12, my = work.height * 0.08; quad = [{ x: mx, y: my }, { x: work.width - mx, y: my }, { x: work.width - mx, y: work.height - my }, { x: mx, y: work.height - my }]; }
+  }
+  const sd = sides(quad), landscape = (sd.top + sd.bottom) / 2 > ((sd.left + sd.right) / 2) * 1.1;
+  const metrics = measureQuality(work, quad, ws);
+  return { work, ws, quad, rotate: landscape ? 1 : 0, detected, metrics, issues: qualityIssues(metrics, detected, det.touches, landscape) };
+}
+
+/* condition measurements on the rectified card */
+function borderColor(d, side) {
+  const { width: w, height: h } = d, s = [];
+  if (side === "left" || side === "right") { for (let y = h * 0.2; y < h * 0.8; y += 6) for (let x = w * 0.012; x < w * 0.022; x += 2) s.push(px(d, side === "left" ? x : w - 1 - x, y)); }
+  else { for (let x = w * 0.2; x < w * 0.8; x += 6) for (let y = h * 0.012; y < h * 0.022; y += 2) s.push(px(d, x, side === "top" ? y : h - 1 - y)); }
+  return medColor(s);
+}
+function scanInward(d, side, ref) {
+  const { width: w, height: h } = d, vert = side === "left" || side === "right", along = vert ? h : w, dim = vert ? w : h, found = [];
+  for (let i = 0; i < 48; i++) {
+    const t = along * (0.22 + (0.56 * i) / 47); let run = 0;
+    for (let dp = dim * 0.008; dp < dim * 0.22; dp++) {
+      const x = side === "left" ? dp : side === "right" ? w - 1 - dp : t, y = side === "top" ? dp : side === "bottom" ? h - 1 - dp : t;
+      if (cdist(px(d, x, y), ref) > 48) { if (++run >= 4) { found.push(dp - 3); break; } } else run = 0;
+    }
+  }
+  return found;
+}
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+function measureCentering(d) {
+  const S = ["left", "right", "top", "bottom"], refs = S.map((s) => borderColor(d, s)), res = S.map((s, i) => scanInward(d, s, refs[i]));
+  const ok = res.every((r) => r.length >= 26), maxRef = Math.max(...refs.flatMap((a) => refs.map((b) => cdist(a, b))));
+  const vals = res.map((r) => (r.length ? median(r) : 0));
+  const spread = res.map((r, i) => (r.length < 3 ? Infinity : median(r.map((v) => Math.abs(v - vals[i])))));
+  const [left, right, top, bottom] = vals, measurable = ok && spread.every((s) => s < 6) && maxRef < 70 && Math.min(...vals) > 4;
+  const L = left + right ? (left / (left + right)) * 100 : 50, T = top + bottom ? (top / (top + bottom)) * 100 : 50;
+  const f = (a) => `${Math.round(Math.max(a, 100 - a))}/${Math.round(Math.min(a, 100 - a))}`;
+  return { measurable, left, right, top, bottom, lr: f(L), tb: f(T), worst: Math.max(L, 100 - L, T, 100 - T),
+    note: measurable ? "" : maxRef >= 70 || Math.min(...vals) <= 4 ? "Borders couldn't be measured: the card may be borderless/full-art, or the border blends into the artwork." : "Border edges were inconsistent. Adjust the corners precisely or retake the photo straight-on." };
+}
+function whitening(d, x0, y0, x1, y1, ref) {
+  const rl = lum(...ref), rs = satOf(...ref), reliable = rs > 55 || rl < 165; let hits = 0, n = 0;
+  for (let y = y0 | 0; y < y1; y++) for (let x = x0 | 0; x < x1; x++) { const [r, g, b] = px(d, x, y); n++; if (satOf(r, g, b) < 32 && lum(r, g, b) > Math.max(200, rl + 45)) hits++; }
+  return { w: n ? hits / n : 0, reliable };
+}
+function measureCornersEdges(d) {
+  const { width: w, height: h } = d, inset = Math.round(w * 0.004), band = Math.round(w * 0.016), cs = Math.round(w * 0.055);
+  const R = { left: borderColor(d, "left"), right: borderColor(d, "right"), top: borderColor(d, "top"), bottom: borderColor(d, "bottom") };
+  const mix = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const corner = (id, cx, cy, ref) => {
+    const xs = cx ? [w - cs, w - inset] : [inset, cs], ys = cy ? [h - cs, h - inset] : [inset, cs];
+    const hy = cy ? [h - inset - band, h - inset] : [inset, inset + band], vx = cx ? [w - inset - band, w - inset] : [inset, inset + band];
+    const a = whitening(d, xs[0], hy[0], xs[1], hy[1], ref), b = whitening(d, vx[0], ys[0], vx[1], ys[1], ref);
+    return { id, cx, cy, w: Math.max(a.w, b.w), reliable: a.reliable && b.reliable };
+  };
+  return {
+    corners: [corner("Top left", 0, 0, mix(R.top, R.left)), corner("Top right", 1, 0, mix(R.top, R.right)), corner("Bottom left", 0, 1, mix(R.bottom, R.left)), corner("Bottom right", 1, 1, mix(R.bottom, R.right))],
+    edges: [
+      { id: "Top edge", ...whitening(d, cs, inset, w - cs, inset + band, R.top) },
+      { id: "Right edge", ...whitening(d, w - inset - band, cs, w - inset, h - cs, R.right) },
+      { id: "Bottom edge", ...whitening(d, cs, h - inset - band, w - cs, h - inset, R.bottom) },
+      { id: "Left edge", ...whitening(d, inset, cs, inset + band, h - cs, R.left) },
+    ].map((e) => ({ id: e.id, w: e.w, reliable: e.reliable })),
+  };
+}
+
+/* ============================== GRADING ============================== */
+const PSA_CENTER = [[10, 55, 75], [9, 60, 90], [8, 65, 90], [7, 70, 90], [6, 80, 90], [5, 85, 90], [4, 85, 90], [3, 90, 90]];
+const centerGrade = (f, b) => { for (const [g, ft, bt] of PSA_CENTER) if (f <= ft && b <= bt) return g; return 2; };
+const wScore = (w) => (w < 0.012 ? 10 : w < 0.03 ? 9 : w < 0.06 ? 8 : w < 0.1 ? 7 : w < 0.16 ? 6 : w < 0.25 ? 5 : 4);
+const SEV = { minor: 9, moderate: 7, major: 5 };
+
+function estimateGrade(m, defects, surfaceChecked) {
+  const subs = [], caps = [], lowRes = Math.min(m.res.front, m.res.back) < 700;
+  const cf = m.front.center, cb = m.back.center;
+  let cs = 8, cr = [], cc = "low";
+  if (cf.measurable) {
+    cs = centerGrade(cf.worst, cb.measurable ? cb.worst : 75);
+    cr.push(`Front measured ${cf.lr} left/right, ${cf.tb} top/bottom.`);
+    cr.push(cb.measurable ? `Back measured ${cb.lr} left/right, ${cb.tb} top/bottom.` : "Back centering couldn't be measured.");
+    cc = cb.measurable && !lowRes ? "high" : "medium";
+    if (cs < 10) caps.push(`Centering limits the grade to PSA ${cs} under PSA's published centering standards.`);
+  } else cr.push(cf.note || "Front centering couldn't be measured.");
+  subs.push({ name: "Centering", score: cs, reasons: cr, conf: cc });
+
+  const fromMetric = (list, label) => {
+    const rel = list.filter((x) => x.reliable);
+    if (!rel.length) return { score: null, reasons: [`${label} whitening can't be measured automatically on a white or light border, so this relies on your check.`] };
+    const worst = rel.reduce((a, b) => (b.w > a.w ? b : a)), s = wScore(worst.w);
+    return { score: s, reasons: [s >= 10 ? `No measurable whitening on ${label.toLowerCase()}.` : `Possible whitening measured at ${worst.id.toLowerCase()} (${(worst.w * 100).toFixed(1)}% of border pixels).`] };
+  };
+  const capFor = (area) => {
+    let cap = 10; const rs = [];
+    defects.filter((d) => d.area === area).forEach((d) => { cap = Math.min(cap, SEV[d.severity]); rs.push(`You noted: ${d.label} (${d.severity}).`); });
+    return { cap, rs };
+  };
+  for (const [name, list, area] of [["Corners", [...m.front.corners, ...m.back.corners], "corner"], ["Edges", [...m.front.edges, ...m.back.edges], "edge"]]) {
+    const mm = fromMetric(list, name), dc = capFor(area);
+    subs.push({ name, score: Math.min(mm.score ?? (surfaceChecked ? 10 : 8), dc.cap), reasons: [...mm.reasons, ...dc.rs], conf: mm.score != null ? (lowRes ? "medium" : surfaceChecked ? "high" : "medium") : surfaceChecked ? "medium" : "low" });
+  }
+  const sc = capFor("surface"); let ss = surfaceChecked ? sc.cap : 8; const sr = [...sc.rs];
+  const crease = defects.some((d) => d.crease);
+  if (crease) { ss = Math.min(ss, 5); caps.push("A crease was noted. Creased cards rarely grade above PSA 5."); }
+  if (!surfaceChecked) sr.push("Surface wasn't checked, so this is uncertain.");
+  else if (!sc.rs.length) sr.push("You saw no surface problems. Photos can miss faint scratches and dents.");
+  subs.push({ name: "Surface", score: ss, reasons: sr, conf: surfaceChecked ? (lowRes ? "low" : "medium") : "low" });
+
+  const scores = subs.map((s) => s.score), min = Math.min(...scores), mean = scores.reduce((a, b) => a + b, 0) / 4;
+  let mu = min + 0.3 * (mean - min);
+  if (mu > 9.55 && min >= 9.5) mu = 10;
+  mu = Math.min(mu, cs + 0.4, min + 1); if (crease) mu = Math.min(mu, 5);
+  const point = Math.max(1, Math.min(10, mu >= 9.75 ? 10 : Math.floor(mu + 0.25)));
+  let sigma = 0.65; subs.forEach((s) => (sigma += s.conf === "low" ? 0.3 : s.conf === "medium" ? 0.12 : 0)); if (lowRes) sigma += 0.25; if (!surfaceChecked) sigma += 0.3;
+  const raw = Array.from({ length: 10 }, (_, i) => { const g = i + 1; let p = Math.exp(-((g - mu) ** 2) / (2 * sigma * sigma)); if (g > cs && cf.measurable) p *= 0.2; if (g === 10 && min < 9.5) p *= 0.35; if (crease && g > 5) p *= 0.1; return p; });
+  const tot = raw.reduce((a, b) => a + b, 0);
+  const dist = raw.map((p, i) => ({ grade: i + 1, p: Math.round((p / tot) * 1000) / 10 })).reverse();
+  return { point, conf: Math.round(dist.find((d) => d.grade === point).p), dist, subs, caps };
+}
+
+function calculate(i) {
+  const missing = []; if (i.raw == null) missing.push("raw value"); if (i.fee == null) missing.push("grading fee");
+  const f = (i.sellPct ?? 0) / 100, cost = (i.fee ?? 0) + i.ship + i.shipBack + i.ins + i.other, rawNet = i.raw == null ? null : i.raw * (1 - f);
+  let known = 0, ev = 0, unknown = 0;
+  for (const { grade, p } of i.dist) { const v = i.vals[grade]; if (v == null) unknown += p; else { ev += (p / 100) * v; known += p; } }
+  const egv = known > 0 ? ev / (known / 100) : null;
+  const net = (v) => (v == null ? null : v * (1 - f) - cost), profit = (v) => (v == null || rawNet == null ? null : net(v) - rawNet);
+  const mass = i.dist.filter((d) => d.p > 0), sig = mass.filter((d) => d.p >= 5).sort((a, b) => b.grade - a.grade), pool = sig.length ? sig : [...mass].sort((a, b) => b.p - a.p).slice(0, 1);
+  const outcomes = pool.length ? [["Best case", pool[0]], ["Most likely", [...mass].sort((a, b) => b.p - a.p)[0]], ["Worst case", pool[pool.length - 1]]].map(([label, d]) => ({ label, grade: d.grade, p: d.p, value: i.vals[d.grade] ?? null, profit: profit(i.vals[d.grade] ?? null) })) : [];
+  let breakEven = null; if (rawNet != null && i.fee != null) for (let g = 1; g <= 10; g++) { const n = net(i.vals[g] ?? null); if (n != null && n >= rawNet) { breakEven = g; break; } }
+  const eNet = egv == null ? null : egv * (1 - f) - cost, eProfit = eNet == null || rawNet == null ? null : eNet - rawNet;
+  const roi = eProfit == null || cost <= 0 ? null : (eProfit / cost) * 100;
+  const maxFee = egv == null || rawNet == null ? null : Math.max(0, egv * (1 - f) - rawNet - (i.ship + i.shipBack + i.ins + i.other));
+  const why = []; let rec;
+  if (missing.length) { rec = "MORE INFORMATION NEEDED"; why.push(`Enter the ${missing.join(" and ")} to calculate an outcome.`); }
+  else if (!outcomes.length) { rec = "MORE INFORMATION NEEDED"; why.push("Enter grade probabilities, or scan the card to estimate them."); }
+  else if (unknown > 25) { rec = "MORE INFORMATION NEEDED"; why.push(`${unknown.toFixed(0)}% of the grade probability is on grades without a value. Look up those sold prices (links above) and enter them.`); }
+  else if (eProfit > 0 && (outcomes[1].profit ?? -1) >= 0) { rec = "GRADING MAY BE WORTH IT"; why.push(`Weighted by grade probabilities, grading is expected to return about ${money(eProfit)} more than selling raw, after all costs.`); why.push(`The most likely result (PSA ${outcomes[1].grade}) is profitable on its own, not just the best case.`); }
+  else { rec = "KEEP RAW"; why.push(eProfit != null && eProfit <= 0 ? `After costs, the probability-weighted graded value doesn't beat selling raw (${money(eProfit)}).` : `The most likely result (PSA ${outcomes[1].grade}) loses money versus selling raw; only higher grades pay off.`); if ((outcomes[0].profit ?? 0) > 0) why.push(`A PSA ${outcomes[0].grade} would be profitable, but it has only ${outcomes[0].p}% probability.`); }
+  if (breakEven) why.push(`Break-even grade: PSA ${breakEven} or better.`);
+  return { cost, egv, eProfit, roi, breakEven, maxFee, outcomes, rec, why };
+}
+
+/* ============================== SPORTS CARD DETAILS ============================== */
+const SPORTS = ["Baseball", "Basketball", "Football", "Hockey", "Soccer", "Racing / NASCAR", "Formula 1", "UFC / MMA", "Wrestling", "Golf", "Tennis", "Boxing", "Other"];
+const BRANDS = ["Topps", "Bowman", "Panini", "Donruss", "Upper Deck", "Fleer", "Score", "Leaf", "O-Pee-Chee", "SkyBox", "Pinnacle", "Playoff", "Pacific", "Futera"];
+const SETS = ["Prizm", "Select", "Optic", "Mosaic", "Chrome", "Heritage", "Finest", "Stadium Club", "Hoops", "Contenders", "National Treasures", "Flawless", "Immaculate", "Spectra", "Obsidian", "Phoenix", "Certified", "Absolute", "Chronicles", "Revolution", "Court Kings", "Origins", "Bowman Chrome", "Bowman Draft", "Update", "Series 1", "Series 2", "Allen & Ginter", "Gypsy Queen", "Tribute", "Sterling", "Triple Threads", "Young Guns", "SP Authentic", "SPx", "Exquisite", "The Cup", "Sapphire", "Rated Rookie"];
+const FIELDS = [
+  ["sport", "Sport", "select"], ["player", "Player", "text", "e.g. Luka Doncic", 1], ["year", "Year / season", "text", "2018"], ["brand", "Brand", "text", "Panini"],
+  ["set", "Set / product", "text", "Prizm"], ["number", "Card number", "text", "280"], ["parallel", "Parallel / color", "text", "Base, Silver, Refractor"], ["serial", "Serial numbered", "text", "e.g. 23/99"],
+];
+function detailsFormHTML(prefix, v = {}, submitLabel = "Continue") {
+  return `<div class="dgrid">${FIELDS.map(([k, l, t, ph, wide]) => t === "select"
+      ? `<label class="field"><span>${l}</span><select class="inp" data-f="${k}">${SPORTS.map((s) => `<option ${v[k] === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>`
+      : `<label class="field ${wide ? "wide" : ""}"><span>${l}</span><input class="inp" data-f="${k}" maxlength="80" placeholder="${esc(ph)}" value="${esc(v[k] || "")}" ${k === "brand" ? `list="${prefix}-brands"` : k === "set" ? `list="${prefix}-sets"` : ""}></label>`).join("")}</div>
+    <datalist id="${prefix}-brands">${BRANDS.map((b) => `<option value="${esc(b)}">`).join("")}</datalist>
+    <datalist id="${prefix}-sets">${SETS.map((b) => `<option value="${esc(b)}">`).join("")}</datalist>
+    <div class="row mt12 small" style="gap:16px">${[["rookie", "Rookie card (RC)"], ["auto", "Autograph"], ["relic", "Patch / memorabilia"]].map(([k, l]) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="${k}" ${v[k] ? "checked" : ""}> ${l}</label>`).join("")}</div>
+    <p class="err hide" data-ferr></p>
+    <button class="btn red block mt12" type="submit">${submitLabel}</button>`;
+}
+function readDetails(form) {
+  const v = {};
+  $$("[data-f]", form).forEach((el) => (v[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value.trim()));
+  v.number = v.number.replace(/^#/, "");
+  return v;
+}
+function validDetails(form, v) {
+  const msg = v.player.length < 2 ? "Enter the player's name." : v.year && !/^(19|20)\d{2}(\s*-\s*\d{2,4})?$/.test(v.year) ? "Year should look like 2018 or 2018-19." : "";
+  const e = $("[data-ferr]", form); e.textContent = msg; e.classList.toggle("hide", !msg);
+  return !msg;
+}
+const setPart = (c) => (c.set && !String(c.brand || "").toLowerCase().includes(c.set.toLowerCase()) ? c.set : "");
+const cardTitle = (c) => [c.year, c.brand, setPart(c), c.player].filter(Boolean).join(" ") || c.name || "Card";
+const cardSub = (c) => [c.number && "#" + c.number, c.parallel, c.serial && "Numbered " + c.serial, c.rookie && "Rookie", c.auto && "Autograph", c.relic && "Patch", c.sport].filter(Boolean).join(" · ");
+
+/* Exact search text for sold listings. Print run (/99) is used rather than the copy's own serial number. */
+function searchText(c, grade = "") {
+  const run = c.serial ? "/" + String(c.serial).split("/").pop().trim() : "";
+  return [c.year, c.brand, setPart(c), c.player, c.number && "#" + c.number, c.parallel && !/^base$/i.test(c.parallel) ? c.parallel : "", run, c.rookie && "RC", c.auto && "Auto", c.relic && "Patch", grade]
+    .filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+}
+function lookupLinks(c) {
+  const ebay = (q, sold = true) => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&_sacat=0${sold ? "&LH_Sold=1&LH_Complete=1" : ""}`;
+  return {
+    sold: [["Raw (ungraded)", ebay(searchText(c) + " -PSA -BGS -SGC -CGC -graded -lot")], ["PSA 10", ebay(searchText(c, "PSA 10"))], ["PSA 9", ebay(searchText(c, "PSA 9"))], ["PSA 8", ebay(searchText(c, "PSA 8"))], ["BGS 9.5", ebay(searchText(c, "BGS 9.5"))], ["SGC 10", ebay(searchText(c, "SGC 10"))]],
+    other: [["For sale now (asking prices)", ebay(searchText(c), false)], ["PriceCharting", `https://www.pricecharting.com/search-products?q=${encodeURIComponent(searchText(c))}&type=prices`]],
+    text: searchText(c),
+  };
+}
+function lookupHTML(c) {
+  const L = lookupLinks(c);
+  return `<p class="tiny faint" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase">eBay sold listings</p>
+    <div class="row mt8">${L.sold.map(([l, u]) => `<a class="btn gray sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("")}</div>
+    <div class="row mt8">${L.other.map(([l, u]) => `<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("")}<button type="button" class="btn ghost sm" data-copy130="${esc(L.text)}">130point sales ↗</button></div>
+    <p class="tiny faint mt8">Search used: <span class="muted">${esc(L.text)}</span></p>
+    <div class="tiny faint mt12" style="line-height:1.6;border:1px solid var(--line);border-radius:4px;padding:10px"><b class="muted">Only count a sale if it matches:</b> same year and set, same card number, same parallel or color, same print run, same rookie/auto/patch status, and the same grader and grade. Skip lots, reprints and listings that don't show the final price. Use the middle of several recent matching sales, not the highest one.</div>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy130]"); if (!b) return;
+  let copied = false;
+  try { await navigator.clipboard.writeText(b.dataset.copy130); copied = true; } catch {}
+  b.textContent = copied ? "Search copied, paste it on 130point ↗" : "Type the search on 130point ↗";
+  window.open("https://130point.com/sales/", "_blank", "noopener");
+});
+
+/* ============================== OCR (free, on-device) ============================== */
+let ocrWorker = null;
+async function loadOCR() {
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.onload = res; s.onerror = () => rej(new Error("The text reader couldn't load (are you offline?).")); document.head.appendChild(s); });
+  ocrWorker = await Tesseract.createWorker("eng");
+  return ocrWorker;
+}
+/* crop a band, upscale 2x, boost contrast in grayscale: OCR reads card text far better this way */
+function ocrBand(src, y0, y1) {
+  const h = Math.round((y1 - y0) * src.height), [c, x] = mkCanvas(src.width * 2, h * 2);
+  x.imageSmoothingQuality = "high"; x.drawImage(src, 0, Math.round(y0 * src.height), src.width, h, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.max(0, Math.min(255, (lum(d.data[i], d.data[i + 1], d.data[i + 2]) - 128) * 1.6 + 128)); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; }
+  x.putImageData(d, 0, 0); return c;
+}
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function guessSport(t) {
+  const tests = [["Basketball", /\bNBA\b|basketball|\bNBPA\b|rebounds|assists/i], ["Baseball", /\bMLB\b|baseball|\bMLBPA\b|batting|\bRBI\b|innings|\bERA\b/i], ["Football", /\bNFL\b|football|\bNFLPA\b|touchdown|rushing|receiving yards/i], ["Hockey", /\bNHL\b|hockey|\bNHLPA\b|goaltender|penalty min/i], ["Soccer", /\bFIFA\b|soccer|premier league|\bMLS\b|\bUEFA\b|bundesliga|la liga/i], ["UFC / MMA", /\bUFC\b|\bMMA\b/i], ["Racing / NASCAR", /NASCAR/i], ["Formula 1", /formula ?1|\bF1\b/i], ["Wrestling", /\bWWE\b|\bAEW\b/i]];
+  return tests.find(([, re]) => re.test(t))?.[0] || "";
+}
+async function readSportsCard(front, back) {
+  const w = await loadOCR(), texts = [];
+  for (const [cv, y0, y1] of [[front, 0, 0.2], [front, 0.75, 1], [back, 0, 0.5], [back, 0.5, 1]]) texts.push((await w.recognize(ocrBand(cv, y0, y1))).data.text);
+  const frontText = texts[0] + "\n" + texts[1], backText = texts[2] + "\n" + texts[3], all = frontText + "\n" + backText, low = all.toLowerCase(), out = {};
+  const thisYear = new Date().getFullYear();
+  const copy = all.match(/(?:©|\(c\)|copyright)\s*((?:19[4-9]|20[0-3])\d)/i);
+  const years = [...all.matchAll(/\b((?:19[4-9]|20[0-3])\d)\b/g)].map((m) => +m[1]).filter((y) => y <= thisYear + 1);
+  out.year = copy ? copy[1] : years.length ? String(Math.max(...years)) : "";
+  out.brand = BRANDS.find((b) => low.includes(b.toLowerCase())) || "";
+  out.set = SETS.filter((s) => low.includes(s.toLowerCase())).sort((a, b) => b.length - a.length)[0] || "";
+  const num = backText.match(/(?:\bno\.?|#|\bcard)\s*([A-Z]{0,4}-?\d{1,4}[A-Z]?)\b/i) || backText.match(/^\s*([A-Z]{0,4}-?\d{1,4})\s*$/m);
+  out.number = num ? num[1] : "";
+  out.rookie = /\bRC\b|\brookie\b/i.test(all);
+  out.auto = /\bautograph|\bcertified auto|\bauto\b/i.test(all);
+  out.relic = /\bpatch\b|\brelic\b|game[- ]worn|game[- ]used|memorabilia/i.test(all);
+  const ser = all.match(/\b(\d{1,4})\s*\/\s*(\d{1,4})\b/);
+  out.serial = ser && [5, 10, 15, 25, 35, 49, 50, 75, 99, 125, 149, 150, 175, 199, 249, 250, 299, 399, 499].includes(+ser[2]) && +ser[1] <= +ser[2] ? `${ser[1]}/${ser[2]}` : "";
+  const sport = guessSport(all); if (sport) out.sport = sport;
+  const bad = new RegExp(`\\b(${[...BRANDS, ...SETS, "rookie", "card", "team", "inc", "llc", "nba", "nfl", "mlb", "nhl", "officially", "licensed", "printed", "made", "stats", "height", "weight", "born", "drafted", "college", "bats", "throws", "shoots", "position", "season", "totals", "career"].map(reEsc).join("|")})\\b`, "i");
+  const cands = frontText.split("\n").map((l) => l.replace(/[^A-Za-z'.\- ]/g, " ").replace(/\b(RC|SP|SSP|HOF|AU|ROOKIE|1ST|BOWMAN)\b/gi, " ").replace(/\s+/g, " ").trim())
+    .filter((l) => { const ws = l.split(" ").filter((x) => x.length > 1); return ws.length >= 2 && ws.length <= 4 && l.length >= 6 && l.length <= 32 && !bad.test(l); });
+  // The player's name is usually printed on both sides; team names usually only on the front.
+  const backLow = backText.toLowerCase().replace(/\s+/g, " ");
+  const score = (l) => (backLow.includes(l.toLowerCase()) ? 4 : 0) + (l === l.toUpperCase() ? 2 : 0) + (l.split(" ").length === 2 ? 1 : 0);
+  const pick = cands.sort((a, b) => score(b) - score(a) || b.length - a.length)[0] || "";
+  out.player = pick.toLowerCase().replace(/(^|[\s'\-.])([a-z])/g, (m, p, ch) => p + ch.toUpperCase());
+  return out;
+}
+
+/* ============================== UI: tabs ============================== */
+function showTab(t) {
+  for (const k of ["scan", "find", "vault", "calc"]) $("#tab-" + k).classList.toggle("hide", k !== t);
+  $$("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+  if (t === "vault") renderVault();
+  if (t === "calc" && !$("#calc-standalone").dataset.ready) { mountCalculator($("#calc-standalone"), { raw: null, vals: {}, dist: null }); $("#calc-standalone").dataset.ready = "1"; }
+  window.scrollTo({ top: 0 });
+}
+$$("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$("[data-go]").addEventListener("click", (e) => { e.preventDefault(); showTab("scan"); });
+
+/* ============================== UI: capture slots ============================== */
+const S = { front: null, back: null, measured: null, card: null, defects: [], surfaceChecked: false, grade: null };
+let pickingSide = null;
+
+function slotHTML(side) {
+  const c = S[side], n = side === "front" ? "01" : "02";
+  const blocks = c ? c.issues.filter((i) => i.severity === "block") : [], warns = c ? c.issues.filter((i) => i.severity === "warn") : [];
+  const status = !c ? "" : blocks.length && !c.override ? `<span class="redc small">Retake suggested</span>` : blocks.length || warns.length ? `<span class="warnc small">Usable with warnings</span>` : `<span class="ok small">Good capture</span>`;
+  let body;
+  if (c?.busy) body = `<div class="guide"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><span class="spin"></span><p class="small muted mt8">Checking image quality</p></div>`;
+  else if (!c) body = `<div class="guide"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><p class="display" style="font-size:17px;text-transform:capitalize">${side}</p><p class="tiny faint mt8" style="line-height:1.5">Lay the card flat on a plain, contrasting surface in even light. Fill most of the frame.</p></div>
+    <div class="row mt12" style="display:grid;grid-template-columns:1fr 1fr"><button class="btn red" data-cam="${side}">Camera</button><button class="btn gray" data-pick="${side}">Upload</button></div>`;
+  else body = `${c.adjust ? `<div class="editor" data-editor="${side}"><img src="${c.preview}" alt="Your photo"><svg viewBox="0 0 ${c.a.work.width} ${c.a.work.height}" preserveAspectRatio="none"></svg></div><p class="tiny faint mt8">Drag the four handles onto the card's corners.</p>`
+    : `<img src="${c.url}" alt="Straightened ${side}" style="display:block;width:100%;max-width:240px;margin:0 auto;border-radius:6px;border:1px solid var(--line)">`}
+    <div class="row3 mt12"><button class="mini" data-adj="${side}">${c.adjust ? "Done" : "Adjust"}</button><button class="mini" data-rot="${side}">Rotate</button><button class="mini" data-retake="${side}">Retake</button></div>
+    ${c.issues.map((i) => `<div class="issue ${i.severity}">${esc(i.message)}</div>`).join("")}
+    ${blocks.length ? `<label class="small muted mt12" style="display:flex;gap:8px"><input type="checkbox" data-ovr="${side}" ${c.override ? "checked" : ""}> Use this photo anyway. Results may be unreliable.</label>` : ""}`;
+  return `<div class="slot-h"><span><span class="n">${n}</span>${side} of card</span>${status}</div><div style="padding:14px">${body}${c?.error ? `<p class="err">${esc(c.error)}</p>` : ""}</div>`;
+}
+function renderSlots() {
+  for (const side of ["front", "back"]) { $("#slot-" + side).innerHTML = slotHTML(side); if (S[side]?.adjust) mountEditor(side); }
+  const ok = (c) => c && !c.busy && c.url && (c.override || !c.issues.some((i) => i.severity === "block"));
+  const ready = ok(S.front) && ok(S.back);
+  $("#btn-analyze").disabled = !ready;
+  $("#analyze-hint").textContent = ready ? "" : !S.front?.url || !S.back?.url ? "Add photos of both the front and back." : "Retake the flagged photo, or tick “use this photo anyway”.";
+}
+function produce(side) {
+  const c = S[side]; const canvas = warpCard(c.a.work, c.quad, c.rotate);
+  c.canvas = canvas; c.url = canvas.toDataURL("image/jpeg", 0.9);
+}
+async function handleFile(side, file) {
+  if (!file) return;
+  S[side] = { busy: true, issues: [] }; renderSlots();
+  try {
+    const bmp = await fileToBitmap(file);
+    const a = await analyzeCapture(bmp);
+    const prev = rasterize(idToCanvas(a.work), 1100).canvas.toDataURL("image/jpeg", 0.82);
+    S[side] = { a, quad: a.quad, rotate: a.rotate, issues: a.issues, preview: prev, adjust: !a.detected, override: false };
+    produce(side);
+  } catch (e) { S[side] = null; renderSlots(); $("#slot-" + side).insertAdjacentHTML("beforeend", `<p class="err" style="padding:0 14px 14px">${esc(e.message)}</p>`); return; }
+  renderSlots();
+}
+function mountEditor(side) {
+  const c = S[side], svg = $(`[data-editor="${side}"] svg`), W = c.a.work.width, H = c.a.work.height, r = Math.max(W, H) * 0.028;
+  let q = c.quad.map((p) => ({ ...p })), drag = null;
+  const draw = () => {
+    const pts = q.map((p) => `${p.x},${p.y}`).join(" ");
+    svg.innerHTML = `<defs><mask id="m-${side}"><rect width="${W}" height="${H}" fill="white"/><polygon points="${pts}" fill="black"/></mask></defs><rect width="${W}" height="${H}" fill="rgba(0,0,0,.5)" mask="url(#m-${side})"/><polygon points="${pts}" fill="none" stroke="#E32636" stroke-width="${r * 0.18}"/>` +
+      q.map((p, i) => `<g data-h="${i}" style="cursor:grab"><circle cx="${p.x}" cy="${p.y}" r="${r * 1.6}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${r * 0.55}" fill="#F5F5F5" stroke="#E32636" stroke-width="${r * 0.2}"/></g>`).join("");
+  };
+  const toImg = (e) => { const b = svg.getBoundingClientRect(); return { x: Math.min(W - 1, Math.max(0, ((e.clientX - b.left) / b.width) * W)), y: Math.min(H - 1, Math.max(0, ((e.clientY - b.top) / b.height) * H)) }; };
+  svg.addEventListener("pointerdown", (e) => { const g = e.target.closest("[data-h]"); if (!g) return; drag = +g.dataset.h; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", (e) => { if (drag == null) return; q[drag] = toImg(e); draw(); });
+  const end = () => {
+    if (drag == null) return; drag = null;
+    c.quad = refineQuad(c.a.work, q, 10);
+    c.issues = qualityIssues(measureQuality(c.a.work, c.quad, c.a.ws), true, 0, false);
+    produce(side); renderSlots();
+  };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  draw();
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button,input"); if (!t) return;
+  const d = t.dataset;
+  if (d.cam) { pickingSide = d.cam; $("#file-cam").click(); }
+  else if (d.pick) { pickingSide = d.pick; $("#file-pick").click(); }
+  else if (d.adj) { S[d.adj].adjust = !S[d.adj].adjust; renderSlots(); }
+  else if (d.rot) { const c = S[d.rot]; c.rotate = (c.rotate + 1) % 4; produce(d.rot); renderSlots(); }
+  else if (d.retake) { S[d.retake] = null; renderSlots(); }
+  else if (d.ovr) { S[d.ovr].override = t.checked; renderSlots(); }
+});
+for (const id of ["#file-cam", "#file-pick"]) $(id).addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (pickingSide) handleFile(pickingSide, f); });
+
+/* ============================== UI: analysis steps ============================== */
+const STEPS = [["images", "Validating front and back images"], ["measure", "Measuring centering, corners and edges"], ["ocr", "Reading player, year, brand and card number"], ["details", "Confirming card details"]];
+let stepState = {};
+function setStep(id, status, detail) { stepState[id] = { status, detail }; renderSteps(); }
+function renderSteps() {
+  $("#proc-steps").innerHTML = STEPS.map(([id, label]) => {
+    const s = stepState[id] ?? { status: "p" };
+    const dot = s.status === "run" ? `<span class="spin"></span>` : `<span class="dot ${s.status}">${s.status === "d" ? "✓" : s.status === "f" ? "!" : s.status === "s" ? "–" : ""}</span>`;
+    return `<li class="${s.status === "run" ? "run" : ""}">${dot}<div><div ${s.status === "p" ? 'class="faint"' : ""}>${label}</div>${s.detail ? `<div class="tiny muted">${esc(s.detail)}</div>` : ""}</div></li>`;
+  }).join("");
+}
+function show(step) { for (const s of ["capture", "identify", "inspect", "report"]) $("#step-" + s).classList.toggle("hide", s !== step); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+$("#btn-analyze").addEventListener("click", async () => {
+  stepState = {}; show("identify"); $("#id-panel").classList.add("hide");
+  $("#proc-img").src = S.front.url;
+  $("#proc-grid").style.gridTemplateColumns = innerWidth > 700 ? "240px 1fr" : "1fr";
+  const nIssues = S.front.issues.length + S.back.issues.length;
+  setStep("images", "d", nIssues ? `${nIssues} photo warning${nIssues > 1 ? "s" : ""} noted` : "Both photos passed quality checks");
+  setStep("measure", "run"); await sleep(30);
+  const fd = S.front.canvas.getContext("2d").getImageData(0, 0, OUT_W, OUT_H), bd = S.back.canvas.getContext("2d").getImageData(0, 0, OUT_W, OUT_H);
+  S.measured = { front: { center: measureCentering(fd), ...measureCornersEdges(fd) }, back: { center: measureCentering(bd), ...measureCornersEdges(bd) }, res: { front: S.front.a.metrics.cardWidthPx, back: S.back.a.metrics.cardWidthPx } };
+  const c = S.measured.front.center;
+  setStep("measure", "d", c.measurable ? `Front centering ${c.lr} L/R, ${c.tb} T/B` : "Centering not measurable on this card; corners and edges measured");
+  setStep("ocr", "run", "First run downloads the free text reader (about 10 MB)");
+  let found = {};
+  try {
+    found = await readSportsCard(S.front.canvas, S.back.canvas);
+    const got = [found.player, found.year, found.brand, found.set, found.number && "#" + found.number].filter(Boolean);
+    setStep("ocr", "d", got.length ? `Read: ${got.join(" · ")}` : "No clear text found; fill in the details below");
+  } catch (e) { setStep("ocr", "f", e.message + " Fill in the details below."); }
+  setStep("details", "run", "Check the details below");
+  $("#id-form").innerHTML = detailsFormHTML("id", { sport: "Baseball", ...found }, "Continue to condition check");
+  $("#id-ocr").textContent = Object.values(found).some(Boolean) ? "Some fields were filled in from your photos and may be wrong. Fix anything that doesn't match the card." : "";
+  $("#id-panel").classList.remove("hide");
+});
+$("#id-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = readDetails(e.target); if (!validDetails(e.target, v)) return;
+  S.card = { id: uid(), ...v };
+  setStep("details", "d");
+  startInspect();
+});
+
+/* ============================== UI: inspection ============================== */
+const CHECKS = [
+  { k: "cw", area: "corner", label: "Corner whitening or wear" },
+  { k: "cd", area: "corner", label: "Bent, dinged or rounded corner" },
+  { k: "ew", area: "edge", label: "Edge whitening or chipping" },
+  { k: "ss", area: "surface", label: "Scratches (incl. holo scratches)" },
+  { k: "sp", area: "surface", label: "Print lines or print defects" },
+  { k: "sd", area: "surface", label: "Dents, indentations or stains" },
+  { k: "cr", area: "surface", label: "Crease (any visible fold line)", crease: true },
+];
+let insSide = "front", zoomed = null;
+function cornerCrop(canvas, cx, cy) {
+  const s = 150, [c, ctx] = mkCanvas(s * 2, s * 2);
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(canvas, cx ? OUT_W - s : 0, cy ? OUT_H - s : 0, s, s, 0, 0, s * 2, s * 2);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+function startInspect() {
+  show("inspect");
+  for (const side of ["front", "back"]) {
+    $("#ins-" + side).innerHTML = S.measured[side].corners.map((c) => `<figure><img src="${cornerCrop(S[side].canvas, c.cx, c.cy)}" alt="${side} ${c.id}"><figcaption>${c.id}<br>${c.reliable ? (c.w >= 0.03 ? `<span class="warnc">whitening ${(c.w * 100).toFixed(1)}%</span>` : '<span class="ok">clean</span>') : '<span class="faint">check by eye</span>'}</figcaption></figure>`).join("");
+  }
+  $("#ins-side").innerHTML = ["front", "back"].map((s) => `<button class="chip ${s === insSide ? "on" : ""}" data-side="${s}" style="text-transform:capitalize">${s}</button>`).join("");
+  drawInspect();
+  $("#ins-checks").innerHTML = `<p class="small" style="font-weight:700">What do you see?</p>` + CHECKS.map((c) => `<div class="check"><span>${c.label}</span><select class="inp" data-check="${c.k}"><option value="">None</option><option value="minor">Minor</option><option value="moderate">Noticeable</option><option value="major">Severe</option></select></div>`).join("") +
+    `<p class="tiny faint mt8">Tip: tilt the real card under a light to spot scratches and dents that photos miss.</p>`;
+}
+function drawInspect() {
+  const cv = $("#ins-canvas"), ctx = cv.getContext("2d"); ctx.drawImage(S[insSide].canvas, 0, 0);
+  const c = S.measured[insSide].center;
+  if (c.measurable) { ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.beginPath();
+    ctx.moveTo(c.left, 0); ctx.lineTo(c.left, OUT_H); ctx.moveTo(OUT_W - c.right, 0); ctx.lineTo(OUT_W - c.right, OUT_H); ctx.moveTo(0, c.top); ctx.lineTo(OUT_W, c.top); ctx.moveTo(0, OUT_H - c.bottom); ctx.lineTo(OUT_W, OUT_H - c.bottom); ctx.stroke(); ctx.setLineDash([]); }
+  S.measured[insSide].corners.filter((k) => k.reliable && k.w >= 0.03).forEach((k) => { ctx.strokeStyle = "#e0a43a"; ctx.lineWidth = 5; ctx.strokeRect(k.cx ? OUT_W - 90 : 0, k.cy ? OUT_H - 90 : 0, 90, 90); });
+  cv.style.transform = "none"; zoomed = null;
+}
+$("#ins-side").addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (!b) return; insSide = b.dataset.side; $$("#ins-side .chip").forEach((x) => x.classList.toggle("on", x === b)); drawInspect(); });
+$("#ins-zoom").addEventListener("click", (e) => {
+  const cv = $("#ins-canvas");
+  if (zoomed) { cv.style.transform = "none"; zoomed = null; return; }
+  const b = e.currentTarget.getBoundingClientRect(), zx = (e.clientX - b.left) / b.width, zy = (e.clientY - b.top) / b.height, s = 3;
+  cv.style.transform = `translate(${(0.5 - zx) * 100 * s}%, ${(0.5 - zy) * 100 * s}%) scale(${s})`; zoomed = { zx, zy };
+});
+function collectDefects() { return $$("[data-check]").filter((s) => s.value).map((s) => { const c = CHECKS.find((x) => x.k === s.dataset.check); return { area: c.area, label: c.label.toLowerCase(), severity: s.value, crease: !!c.crease }; }); }
+$("#btn-report").addEventListener("click", () => { S.defects = collectDefects(); S.surfaceChecked = true; buildReport(); });
+$("#btn-skip").addEventListener("click", () => { S.defects = []; S.surfaceChecked = false; buildReport(); });
+
+/* ============================== UI: report ============================== */
+function buildReport() {
+  const card = S.card, g = estimateGrade(S.measured, S.defects, S.surfaceChecked); S.grade = g;
+  const maxP = Math.max(...g.dist.map((d) => d.p)), m = S.measured, two = innerWidth > 700;
+  const el = $("#step-report");
+  el.innerHTML = `
+  <div class="row noprint" style="margin-bottom:12px"><button class="btn gray" id="btn-new">Scan another card</button><button class="btn red" id="btn-save">Save to collection</button><button class="btn ghost" id="btn-edit">Edit details</button><button class="btn ghost" onclick="window.print()">Print</button></div>
+  <div class="panel pad" style="display:grid;gap:16px;grid-template-columns:${two ? "240px 1fr" : "1fr"}">
+    <div>
+      <img id="rep-img" src="${S.front.url}" alt="Your card" style="display:block;width:100%;max-width:240px;margin:0 auto;border-radius:8px;border:1px solid var(--line)">
+      <div class="row mt8" style="justify-content:center"><button class="chip on" data-face="front">Front</button><button class="chip" data-face="back">Back</button></div>
+    </div>
+    <div>
+      <p class="tiny" style="color:var(--red);font-weight:700;letter-spacing:.16em;text-transform:uppercase">Card report · ${fmtDate(new Date())}</p>
+      <h2 class="display mt8" style="font-size:28px">${esc(cardTitle(card))}</h2>
+      <p class="muted mt8">${esc(cardSub(card))}</p>
+      <p class="mt8"><span class="badge ok">Details confirmed by you</span></p>
+      <div class="stats mt16" style="grid-template-columns:1fr 1fr">
+        <div class="stat"><div class="l">Estimated grade</div><div class="v">PSA ${g.point}</div><div class="tiny faint">${g.conf}% confidence · not official</div></div>
+        <div class="stat"><div class="l">Front centering</div><div class="v" style="font-size:18px">${m.front.center.measurable ? `${m.front.center.lr} · ${m.front.center.tb}` : "n/a"}</div><div class="tiny faint">left/right · top/bottom</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel sec"><div class="sec-h"><div><div class="k">Real sales</div><div class="t">What it sells for</div></div></div><div class="sec-b">
+    ${lookupHTML(card)}
+    <p class="small muted mt12">Found the recent prices? Type them into the calculator below (raw value, and any graded values you saw).</p>
+  </div></div>
+
+  <div class="panel sec"><div class="sec-h"><div><div class="k">Condition analysis</div><div class="t">Estimated grade</div></div></div><div class="sec-b">
+    <div style="display:grid;gap:16px;grid-template-columns:${two ? "220px 1fr" : "1fr"}">
+      <div class="gradebox"><p class="tiny faint" style="letter-spacing:.16em;text-transform:uppercase;font-weight:700">Estimated grade</p><p class="big mt8">PSA ${g.point}</p><p class="small muted mt8">Estimated confidence: <b class="tnum" style="color:var(--bone)">${g.conf}%</b></p><p class="tiny faint mt8">Estimate, not an official PSA grade</p></div>
+      <div><p class="tiny faint" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase">Grade probability</p>
+        ${g.dist.filter((d) => d.p >= 0.5).map((d) => `<div class="prob"><span ${d.grade === g.point ? 'style="font-weight:700"' : 'class="muted"'}>PSA ${d.grade}</span><div class="bar"><b style="width:${(d.p / maxP) * 100}%;background:${d.grade === g.point ? "var(--red)" : "#5a5a5a"}"></b></div><span class="tnum right">${d.p < 10 ? d.p.toFixed(1) : Math.round(d.p)}%</span></div>`).join("")}
+        <p class="tiny faint mt12" style="line-height:1.5">Based on measured centering (PSA's published standards), measured border whitening, and what you reported. Not calibrated against PSA's results: the percentages show measurement uncertainty, not proven grading odds.</p></div>
+    </div>
+    <div class="subs">${g.subs.map((s) => `<div class="sub-c"><div class="row" style="justify-content:space-between"><span class="tiny faint" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase">${s.name}</span><span class="badge ${s.conf === "high" ? "ok" : s.conf === "medium" ? "" : "warn"}">${s.conf}</span></div><div class="s tnum">${s.score}<span class="small faint">/10</span></div><ul>${s.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="row mt16 small">
+      <span class="badge">Front ${m.front.center.measurable ? `${m.front.center.lr} L/R · ${m.front.center.tb} T/B` : "centering n/a"}</span>
+      <span class="badge">Back ${m.back.center.measurable ? `${m.back.center.lr} L/R · ${m.back.center.tb} T/B` : "centering n/a"}</span>
+    </div>
+    ${g.caps.map((c) => `<p class="warnc small mt8">${esc(c)}</p>`).join("")}
+    <p class="tiny faint mt16" style="line-height:1.6;border:1px solid var(--line);border-radius:4px;padding:10px">This is an automated estimate from photos, not an official grade. PSA and other graders inspect cards in person under controlled light and magnification, and real grades can differ. Photos can't reveal every defect, including some dents, back-surface wear, trimming or alterations. No grade is guaranteed.</p>
+  </div></div>
+
+  <div class="panel sec"><div class="sec-h"><div><div class="k">Should I grade it?</div><div class="t">Grading profit calculator</div></div></div><div class="sec-b" id="rep-calc"></div></div>`;
+  mountCalculator($("#rep-calc"), { raw: null, vals: {}, dist: g.dist });
+  show("report");
+  $$("[data-face]").forEach((b) => b.addEventListener("click", () => { $("#rep-img").src = S[b.dataset.face].url; $$("[data-face]").forEach((x) => x.classList.toggle("on", x === b)); }));
+  $("#btn-new").addEventListener("click", () => { S.front = S.back = null; S.card = null; renderSlots(); show("capture"); });
+  $("#btn-edit").addEventListener("click", () => { $("#id-form").innerHTML = detailsFormHTML("id", S.card, "Update report"); $("#id-ocr").textContent = ""; show("identify"); $("#id-panel").scrollIntoView({ block: "start" }); });
+  $("#btn-save").addEventListener("click", saveCurrent);
+}
+
+async function thumb(canvas, w = 360) { const [c, ctx] = mkCanvas(w, Math.round((w * canvas.height) / canvas.width)); ctx.imageSmoothingQuality = "high"; ctx.drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.82); }
+async function saveCurrent() {
+  const btn = $("#btn-save"); btn.disabled = true;
+  const raw = num($("#rep-calc [data-c='raw']")?.value);
+  const item = {
+    id: uid(), createdAt: new Date().toISOString(), card: S.card,
+    front: await thumb(S.front.canvas), back: await thumb(S.back.canvas),
+    grade: S.grade ? { point: S.grade.point, conf: S.grade.conf, dist: S.grade.dist } : null,
+    centering: S.measured.front.center.measurable ? `${S.measured.front.center.lr} / ${S.measured.front.center.tb}` : "",
+    value: raw, valueLabel: raw != null ? "Raw value you entered" : "", valuedAt: raw != null ? new Date().toISOString() : null,
+    purchase: null, notes: "",
+  };
+  try { await DB.put(item); btn.textContent = "Saved to collection"; }
+  catch { btn.disabled = false; alert("Couldn't save. Your browser may be blocking storage (private mode?)."); }
+}
+
+/* ============================== calculator component ============================== */
+function mountCalculator(root, init) {
+  const costs = LS.get("ca.costs", { fee: "", sellPct: "", ship: "", shipBack: "", ins: "", other: "" });
+  const editDist = !init.dist;
+  const dist = init.dist ? Object.fromEntries(init.dist.map((d) => [d.grade, d.p])) : {};
+  root.innerHTML = `
+  <div class="grid2">
+    <div>
+      <p class="tiny faint" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase">Your costs</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" class="mt8">
+        <label class="field"><span>Grading fee</span><input class="inp" inputmode="decimal" data-c="fee" placeholder="Required" value="${esc(costs.fee)}"></label>
+        <label class="field"><span>Selling fee %</span><input class="inp" inputmode="decimal" data-c="sellPct" placeholder="0" value="${esc(costs.sellPct)}"></label>
+        <label class="field"><span>Ship to grader</span><input class="inp" inputmode="decimal" data-c="ship" placeholder="0" value="${esc(costs.ship)}"></label>
+        <label class="field"><span>Return shipping</span><input class="inp" inputmode="decimal" data-c="shipBack" placeholder="0" value="${esc(costs.shipBack)}"></label>
+        <label class="field"><span>Insurance</span><input class="inp" inputmode="decimal" data-c="ins" placeholder="0" value="${esc(costs.ins)}"></label>
+        <label class="field"><span>Other</span><input class="inp" inputmode="decimal" data-c="other" placeholder="0" value="${esc(costs.other)}"></label>
+      </div>
+      <p class="tiny faint mt8">Check current fees at <a href="https://www.psacard.com/pricing" target="_blank" rel="noopener noreferrer">psacard.com/pricing</a>. Costs are remembered in this browser.</p>
+      <div class="tbl mt16"><table><tr><th>Grade</th><th class="right">Value</th><th class="right">Probability</th></tr>
+        <tr><td><b>Raw</b></td><td class="right">${init.rawOptions?.length > 1 ? `<select class="inp" data-rawpick style="margin-bottom:6px">${init.rawOptions.map((o, i) => `<option value="${o.value}" ${i === 0 ? "selected" : ""}>${esc(o.label)} · ${money(o.value)}</option>`).join("")}</select>` : ""}<input class="inp right" inputmode="decimal" data-c="raw" placeholder="Required" value="${init.raw != null ? init.raw.toFixed(2) : ""}"></td><td class="right faint">—</td></tr>
+        ${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((g) => `<tr><td>PSA ${g}</td><td class="right"><input class="inp right" inputmode="decimal" data-v="${g}" placeholder="No data"></td><td class="right">${editDist ? `<input class="inp right" style="width:80px" inputmode="decimal" data-p="${g}" placeholder="0">` : `<span class="tnum">${(dist[g] ?? 0).toFixed(1)}%</span>`}</td></tr>`).join("")}
+      </table></div>
+      <p class="tiny faint mt8">${editDist ? "Enter the chance of each grade (they're scaled to 100%), or scan the card to estimate them." : "Probabilities come from your scan."} Enter graded values from real sold listings; blank means no data.</p>
+    </div>
+    <div data-out></div>
+  </div>`;
+  const recalc = () => {
+    const get = (k) => num($(`[data-c="${k}"]`, root)?.value);
+    const c = { fee: $(`[data-c="fee"]`, root).value, sellPct: $(`[data-c="sellPct"]`, root).value, ship: $(`[data-c="ship"]`, root).value, shipBack: $(`[data-c="shipBack"]`, root).value, ins: $(`[data-c="ins"]`, root).value, other: $(`[data-c="other"]`, root).value };
+    LS.set("ca.costs", c);
+    const vals = {}; for (let g = 1; g <= 10; g++) vals[g] = num($(`[data-v="${g}"]`, root).value);
+    let d = Array.from({ length: 10 }, (_, i) => ({ grade: i + 1, p: editDist ? num($(`[data-p="${i + 1}"]`, root).value) ?? 0 : dist[i + 1] ?? 0 }));
+    const tot = d.reduce((a, b) => a + b.p, 0); if (tot > 0) d = d.map((x) => ({ ...x, p: (x.p / tot) * 100 }));
+    const r = calculate({ raw: get("raw"), fee: get("fee"), sellPct: get("sellPct") ?? 0, ship: get("ship") ?? 0, shipBack: get("shipBack") ?? 0, ins: get("ins") ?? 0, other: get("other") ?? 0, vals, dist: d });
+    const cls = r.rec === "GRADING MAY BE WORTH IT" ? "go" : r.rec === "KEEP RAW" ? "no" : "info";
+    const metric = (l, v, tone) => `<div class="stat"><div class="l">${l}</div><div class="v tnum ${tone || ""}" style="font-size:18px">${v}</div></div>`;
+    $("[data-out]", root).innerHTML = `<div class="rec ${cls}"><p class="tiny" style="font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85">Recommendation</p><p class="display" style="font-size:22px;margin-top:4px">${r.rec}</p><ul>${r.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <div class="stats mt12" style="grid-template-columns:1fr 1fr">${metric("Expected graded value", money(r.egv))}${metric("Total grading cost", money(r.cost))}${metric("Expected profit vs raw", money(r.eProfit), r.eProfit == null ? "" : r.eProfit >= 0 ? "ok" : "redc")}${metric("Expected ROI", r.roi == null ? "—" : r.roi.toFixed(0) + "%", r.roi == null ? "" : r.roi >= 0 ? "ok" : "redc")}${metric("Break-even grade", r.breakEven ? "PSA " + r.breakEven : "—")}${metric("Max fee to break even", money(r.maxFee))}</div>
+      <div class="vlist mt12">${r.outcomes.map((o) => `<div class="vitem" style="justify-content:space-between"><div><b class="small">${o.label}</b><div class="tiny faint">PSA ${o.grade} · ${o.p.toFixed(1)}% · value ${money(o.value)}</div></div><b class="tnum ${o.profit == null ? "faint" : o.profit >= 0 ? "ok" : "redc"}">${o.profit == null ? "No data" : (o.profit >= 0 ? "+" : "") + money(o.profit)}</b></div>`).join("")}</div>
+      <p class="tiny faint mt8">Compares selling graded against selling raw today, after grading costs and selling fees. Uses the grade probabilities, never only the best case.</p>`;
+  };
+  root.addEventListener("input", recalc);
+  $("[data-rawpick]", root)?.addEventListener("change", (e) => { $(`[data-c="raw"]`, root).value = Number(e.target.value).toFixed(2); recalc(); });
+  recalc();
+}
+
+/* ============================== FIND tab (sports lookup) ============================== */
+$("#find-form").innerHTML = detailsFormHTML("f", { sport: "Baseball" }, "Find sold prices");
+$("#find-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = readDetails(e.target); if (!validDetails(e.target, v)) return;
+  const card = { id: uid(), ...v };
+  $("#find-detail").innerHTML = `<div class="panel"><div class="sec-h"><div><div class="k">Lookup</div><div class="t">${esc(cardTitle(card))}</div></div></div><div class="sec-b">
+    <p class="small muted">${esc(cardSub(card))}</p>
+    <div class="mt12">${lookupHTML(card)}</div>
+    <div class="row mt16" style="align-items:end"><label class="field" style="flex:1;min-width:170px"><span>Value you found (USD)</span><input class="inp" inputmode="decimal" id="find-val" placeholder="Optional"></label><button class="btn red" id="find-add" type="button">Add to collection</button></div>
+    <p class="tiny faint mt8">Want a grade estimate? Scan your copy on the Scan tab.</p></div></div>`;
+  $("#find-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#find-add").addEventListener("click", async (ev) => {
+    const val = num($("#find-val").value);
+    await DB.put({ id: uid(), createdAt: new Date().toISOString(), card, front: "", back: "", grade: null, centering: "", value: val, valueLabel: val != null ? "Value you entered" : "", valuedAt: val != null ? new Date().toISOString() : null, purchase: null, notes: "" });
+    ev.target.textContent = "Added"; ev.target.disabled = true;
+  });
+});
+
+/* ============================== VAULT ============================== */
+async function renderVault() {
+  const root = $("#vault"); let items = [];
+  try { items = (await DB.all()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); } catch { root.innerHTML = `<p class="err">Your browser is blocking storage, so the collection can't be saved here.</p>`; return; }
+  if (!items.length) { root.innerHTML = `<div class="empty"><p class="display" style="font-size:18px">Your collection is empty</p><p class="small muted mt8">Scan a card or look one up, then save it here to track its value.</p><button class="btn red mt16" id="v-go">Scan a card</button></div>`; $("#v-go").onclick = () => showTab("scan"); return; }
+  const valued = items.filter((i) => i.value != null), total = valued.reduce((a, i) => a + i.value, 0);
+  const withCost = items.filter((i) => i.purchase != null && i.value != null), pl = withCost.reduce((a, i) => a + i.value - i.purchase, 0);
+  const top = [...valued].sort((a, b) => b.value - a.value)[0];
+  const soldUrl = (c) => lookupLinks(c).sold[0][1];
+  root.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="l">Collection value</div><div class="v tnum">${money(total)}</div><div class="tiny faint">${valued.length} of ${items.length} valued</div></div>
+      <div class="stat"><div class="l">Cards</div><div class="v">${items.length}</div></div>
+      <div class="stat"><div class="l">Profit / loss</div><div class="v tnum ${withCost.length ? (pl >= 0 ? "ok" : "redc") : ""}">${withCost.length ? money(pl) : "—"}</div><div class="tiny faint">${withCost.length ? `${withCost.length} with purchase price` : "Add what you paid"}</div></div>
+      <div class="stat"><div class="l">Highest value</div><div class="v tnum">${top ? money(top.value) : "—"}</div><div class="tiny faint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${top ? esc(cardTitle(top.card)) : ""}</div></div>
+    </div>
+    <div class="row mt12 noprint"><button class="btn gray sm" id="v-csv">Download spreadsheet (CSV)</button><button class="btn ghost sm" onclick="window.print()">Print insurance list</button></div>
+    <div class="vlist mt12">${items.map((i) => `<div class="vitem" style="align-items:flex-start">
+      ${i.front ? `<img src="${esc(i.front)}" alt="">` : `<span style="width:44px;height:62px;background:var(--slate);border-radius:3px;flex-shrink:0"></span>`}
+      <div style="flex:1;min-width:0"><b class="small" style="display:block">${esc(cardTitle(i.card))}</b>
+        <div class="tiny faint">${esc(cardSub(i.card))}</div>
+        <div class="tiny faint">${i.grade ? `Est. PSA ${i.grade.point}` : "No grade estimate"}${i.value != null ? ` · valued ${fmtDate(i.valuedAt)}` : " · not valued yet"}</div>
+        <div class="row mt8 noprint">
+          <input class="inp" style="width:110px;padding:6px 8px;font-size:14px" inputmode="decimal" placeholder="Value $" value="${i.value ?? ""}" data-val="${i.id}" aria-label="Current value">
+          <input class="inp" style="width:110px;padding:6px 8px;font-size:14px" inputmode="decimal" placeholder="Paid $" value="${i.purchase ?? ""}" data-paid="${i.id}" aria-label="Purchase price">
+          <a class="btn ghost sm" href="${esc(soldUrl(i.card))}" target="_blank" rel="noopener noreferrer">Sold prices ↗</a>
+          <button class="btn ghost sm" data-del="${i.id}">Remove</button>
+        </div>
+      </div>
+      <div class="right"><b class="tnum">${money(i.value)}</b>${i.purchase != null && i.value != null ? `<div class="tiny tnum ${i.value - i.purchase >= 0 ? "ok" : "redc"}">${i.value - i.purchase >= 0 ? "+" : ""}${money(i.value - i.purchase)}</div>` : ""}</div>
+    </div>`).join("")}</div>
+    <p class="tiny faint mt12">Values are what you recorded from sold listings on the date shown, not appraisals. Grades marked “Est.” are automated estimates, not official grades.</p>`;
+  root.onchange = async (e) => {
+    const t = e.target, id = t.dataset.val || t.dataset.paid; if (!id) return;
+    const it = items.find((x) => x.id === id);
+    if (t.dataset.val) { it.value = num(t.value); it.valueLabel = it.value != null ? "Value you entered" : ""; it.valuedAt = it.value != null ? new Date().toISOString() : null; }
+    else it.purchase = num(t.value);
+    await DB.put(it); renderVault();
+  };
+  root.onclick = async (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.del) { if (confirm("Remove this card from your collection?")) { await DB.del(t.dataset.del); renderVault(); } }
+    if (t.id === "v-csv") {
+      const rows = [["Player", "Year", "Brand", "Set", "Number", "Parallel", "Serial", "Rookie", "Auto", "Patch", "Sport", "Est. grade", "Value (USD)", "Valued on", "Paid"],
+        ...items.map((i) => { const c = i.card; return [c.player || c.name || "", c.year, c.brand, c.set, c.number, c.parallel, c.serial, c.rookie ? "Yes" : "", c.auto ? "Yes" : "", c.relic ? "Yes" : "", c.sport, i.grade?.point ?? "", i.value ?? "", (i.valuedAt || "").slice(0, 10), i.purchase ?? ""]; })];
+      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "card-collection.csv"; a.click();
+    }
+  };
+}
+
+/* init */
+renderSlots();
+</script>
+</body>
+</html>
